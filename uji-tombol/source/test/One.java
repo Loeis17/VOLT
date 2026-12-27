@@ -1,0 +1,2 @@
+import org.junit.runner.*;
+public class One { public static void main(String[] a)throws Exception{ boolean ok=true; Class<?> k=Class.forName("id.driveapp.ujitombol.AppTest"); for(String n:a){ Result r=new JUnitCore().run(Request.method(k,n)); System.out.println((r.wasSuccessful()?"PASS ":"FAIL ")+n); for(org.junit.runner.notification.Failure f:r.getFailures()) System.out.println(f.getTrace().substring(0,Math.min(1500,f.getTrace().length()))); ok&=r.wasSuccessful(); } System.exit(ok?0:1);} }

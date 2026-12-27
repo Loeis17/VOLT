@@ -1,0 +1,15 @@
+# Kunci tanda tangan dan sandinya
+*.keystore
+*.jks
+*.p12
+*.pem
+*.pass
+.env*
+
+# Gambar pribadi
+/uploads/
+
+# Hasil build dan versi lama
+build/
+*.apk
+!/uji-tombol/volt-v0.9.8.apk
