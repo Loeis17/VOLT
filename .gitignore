@@ -1,4 +1,4 @@
-# Kunci tanda tangan dan sandinya
+# Signing key and its password
 *.keystore
 *.jks
 *.p12
@@ -6,10 +6,10 @@
 *.pass
 .env*
 
-# Gambar pribadi
-/uploads/
-
-# Hasil build dan versi lama
+# Build output (APKs are published under Releases)
 build/
 *.apk
-!/uji-tombol/volt-v0.9.8.apk
+
+# Local only: chat uploads and earlier designs
+/uploads/
+/ui/

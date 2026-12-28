@@ -5,10 +5,10 @@
 > A casual project, version 0.9.8, still being tested. Made for a Samsung phone with wireless earbuds. The app itself is in Indonesian.
 
 <p>
-  <img src="ui/final/app-tws-normal.png" width="200" alt="VOLT home screen">
-  <img src="ui/final/chat.png" width="200" alt="Message list">
-  <img src="ui/final/dibacakan.png" width="200" alt="A message being read aloud">
-  <img src="ui/final/setup5.png" width="200" alt="Voice options">
+  <img src="docs/design/home-dark.png" width="200" alt="VOLT home screen">
+  <img src="docs/design/chat.png" width="200" alt="Message list">
+  <img src="docs/design/reading.png" width="200" alt="A message being read aloud">
+  <img src="docs/design/setup-5.png" width="200" alt="Voice options">
 </p>
 
 These are design mockups with sample data, not phone screenshots. Some details differ in the app.
@@ -53,7 +53,7 @@ Known limits:
 
 Requires Android 8.0 (API 26) or newer.
 
-1. Download [volt-v0.9.8.apk](uji-tombol/volt-v0.9.8.apk) and open it on your phone. Allow installs from this source if asked.
+1. Download the APK from [Releases](https://github.com/Loeis17/VOLT/releases/latest) and open it on your phone. Allow installs from this source if asked.
 2. Follow the setup: permissions, earbuds, apps, voice, then button practice.
 3. If notification access is blocked as a "restricted setting", open the app info page, tap the three dots at the top right, and allow restricted settings.
 4. If Samsung's Driving mode also reads notifications aloud, turn that off so messages are not read twice.
@@ -74,27 +74,29 @@ The app does not request internet access. Message contents stay in memory only w
 No Gradle and no external libraries. You need Bash, a JDK, `aapt`, `dalvik-exchange`, `zipalign`, `apksigner`, and `android.jar` for API 34.
 
 ```bash
-cd uji-tombol/source
+cd app
 export ANDROID_JAR=/path/to/android.jar
 export KS_PASS=your-key-password
 ./build.sh
 ```
 
+The result is `app/build/volt.apk`.
+
 The signing key is not in this repo. If `uji.keystore` does not exist, the script creates a new one using `KS_PASS`. An APK signed with a different key cannot update an installed copy, so uninstall the old one first.
 
-`build.sh` also runs the button gesture tests (`test/GestureTest.java`). `test/AppTest.java` uses Robolectric, and its scripts (`run.sh`, `one.sh`) still contain machine-specific paths.
+`build.sh` also runs the button gesture tests (`test/GestureTest.java`). `test/AppTest.java` uses Robolectric, which has to be set up separately; `test/run.sh` lists what it expects.
 
 ## Repository layout
 
 | Path | Contents |
 |---|---|
-| `uji-tombol/source` | App code (Java), assets, and tests |
-| `uji-tombol/volt-v0.9.8.apk` | Latest build |
-| `ui/final` | Final designs and specs |
-| `ui/animasi` | Animation samples |
-| `ui/source` | Design sources |
-| `ui/*.png` | Earlier designs |
+| `app` | App code (Java), resources, and tests |
+| `docs` | Design specs and pictures |
+
+## License
+
+[MIT](LICENSE).
 
 ## Credits
 
-Font: [Figtree](https://github.com/erikdkennedy/figtree), SIL Open Font License 1.1 ([license text](uji-tombol/source/assets/figtree-OFL.txt)).
+Font: [Figtree](https://github.com/erikdkennedy/figtree), SIL Open Font License 1.1 ([license text](app/assets/figtree-OFL.txt)).
