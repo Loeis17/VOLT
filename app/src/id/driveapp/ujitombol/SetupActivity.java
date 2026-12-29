@@ -35,9 +35,10 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 
-/** First setup: permissions, earbuds, Samsung's reader, app choice, voice, and button practice. */
+/** First setup: permissions, earbuds, a step for this phone's brand, app choice, voice, and button practice. */
 public class SetupActivity extends Screen {
     static final int LAST = 6;
+    private static final int BRAND = 3;
     private static final int SLIDE_MS = 280;
 
     private final Handler handler = new Handler(Looper.getMainLooper());
@@ -46,7 +47,8 @@ public class SetupActivity extends Screen {
     private final View[] bars = new View[LAST];
     private VoicePanel voice;
     private int step;
-    private boolean askedAccess, openedSamsung;
+    private boolean askedAccess, openedBrand;
+    private final Phone phone = Phone.of(Build.MANUFACTURER);
     private final Set<String> connected = new HashSet<>();
     private int drilled;
     private Gesture gesture;
@@ -56,7 +58,7 @@ public class SetupActivity extends Screen {
         if (b != null) {
             step = b.getInt("step");
             askedAccess = b.getBoolean("askedAccess");
-            openedSamsung = b.getBoolean("openedSamsung");
+            openedBrand = b.getBoolean("openedBrand");
         }
         gesture = new Gesture(new Gesture.Listener() {
             @Override public boolean onDown(int dir) { return Keys.waitsForSecond(SetupActivity.this, false, dir); }
@@ -85,7 +87,7 @@ public class SetupActivity extends Screen {
         super.onSaveInstanceState(b);
         b.putInt("step", step);
         b.putBoolean("askedAccess", askedAccess);
-        b.putBoolean("openedSamsung", openedSamsung);
+        b.putBoolean("openedBrand", openedBrand);
     }
 
     @Override protected void onResume() {
@@ -106,6 +108,7 @@ public class SetupActivity extends Screen {
 
     /** The same step is only redrawn; another step slides in. */
     void show(int n) {
+        if (n == BRAND && !phone.hasStep()) n = step > BRAND ? BRAND - 1 : BRAND + 1;
         final int from = step;
         final View before = stage.getChildCount() == 0 ? null : stage.getChildAt(stage.getChildCount() - 1);
         step = n;
@@ -130,7 +133,7 @@ public class SetupActivity extends Screen {
             case 0: welcome(); break;
             case 1: permissions(); break;
             case 2: device(); break;
-            case 3: samsung(); break;
+            case BRAND: if (phone == Phone.SAMSUNG) samsung(); else autostart(); break;
             case 4: apps(); break;
             case 5: speech(); break;
             default: practice();
@@ -197,12 +200,17 @@ public class SetupActivity extends Screen {
         heading("Beri izin dulu", "Supaya app bisa bekerja saat layar mati.");
         page.addView(permission("Baca notifikasi", "Untuk membacakan pesan dan mengenali lagu yang diputar.", canListen(),
                 new Runnable() { @Override public void run() { askedAccess = true; openAccess(SetupActivity.this); } }));
-        if (askedAccess && !canListen()) {
-            TextView help = label("Ditolak karena setelan terbatas? Ketuk di sini, pilih titik tiga di kanan atas, "
-                    + "izinkan setelan terbatas, lalu coba lagi.", 16, p.text, 400);
-            help.setPadding(dp(6), dp(12), dp(6), dp(4));
-            click(help, new Runnable() { @Override public void run() { openAppInfo(); } });
-            page.addView(help);
+        // Android 13 and newer block this for apps installed from an APK, and only show the way around after one try.
+        if (askedAccess && !canListen() && Build.VERSION.SDK_INT >= 33) {
+            LinearLayout c = numbered("Buka info aplikasi VOLT lewat tombol di bawah",
+                    "Ketuk titik tiga di kanan atas, atau cari di bagian bawah halaman", "Pilih Izinkan setelan terbatas, lalu coba lagi");
+            c.addView(label("Ditolak karena setelan terbatas?", 17, p.text, 600), 0, box(-1, -2, 12));
+            TextView info = pill("Buka info aplikasi", 16, p.solidInk, p.solid, 18);
+            press(info, new Runnable() { @Override public void run() { openAppInfo(); } });
+            LinearLayout.LayoutParams l = box(-1, dp(52), 4);
+            l.bottomMargin = dp(12);
+            c.addView(info, l);
+            page.addView(c);
         }
         page.addView(permission("Bluetooth", "Untuk tahu kapan TWS kamu tersambung.", canBluetooth(),
                 new Runnable() { @Override public void run() { askBluetooth(); } }));
@@ -332,15 +340,66 @@ public class SetupActivity extends Screen {
         }, BluetoothProfile.A2DP);
     }
 
-    // ---- 3: Samsung's reader ----
+    // ---- 3: this phone's brand ----
 
     private void samsung() {
         heading("Matikan pembaca Samsung",
                 "Kalau Mode Mengemudi Samsung masih membacakan WhatsApp, pesan akan dibacakan dua kali.");
+        page.addView(numbered("Buka Mode dan Rutinitas, lalu pilih Mengemudi", "Cari Bacakan notifikasi dengan keras",
+                "Matikan untuk WhatsApp, lalu kembali ke sini"));
+        if (openedBrand) {
+            TextView t = label("Sudah dimatikan? Lanjut ke pilihan app.", 16, p.text, 400);
+            t.setPadding(dp(6), dp(14), dp(6), 0);
+            page.addView(t);
+            go("Lanjut", true, next());
+        } else {
+            go("Buka setelan Samsung", true, new Runnable() {
+                @Override public void run() {
+                    openedBrand = true;
+                    Intent modes = getPackageManager().getLaunchIntentForPackage("com.samsung.android.app.routines");
+                    Intent all = new Intent(Settings.ACTION_SETTINGS);
+                    open(modes == null ? all : modes, all);
+                }
+            });
+        }
+        skip("Aku tidak pakai mode Samsung", next());
+    }
+
+    /** Some brands stop apps in the background even after Android's own battery permission is given. */
+    private void autostart() {
+        heading("Biar tidak dimatikan HP", "HP ini punya pengaturan sendiri untuk app di latar belakang. "
+                + "Tanpa ini, VOLT bisa berhenti saat layar mati. Nama menunya bisa sedikit berbeda.");
+        page.addView(numbered(phone.steps));
+        if (!openedBrand) {
+            go("Buka " + phone.autostart, true, new Runnable() { @Override public void run() { openAutostart(); } });
+            skip("Lewati", next());
+            return;
+        }
+        TextView info = pill("Buka info aplikasi", 16, p.text, p.raise, 18);
+        press(info, new Runnable() { @Override public void run() { openAppInfo(); } });
+        page.addView(info, box(-1, dp(52), 14));
+        go("Lanjut", true, next());
+        skip("Buka " + phone.autostart + " lagi", new Runnable() { @Override public void run() { openAutostart(); } });
+    }
+
+    private void openAutostart() {
+        openedBrand = true;
+        for (String s : phone.pages) {
+            try {
+                startActivity(new Intent().setComponent(ComponentName.unflattenFromString(s)));
+                return;
+            } catch (ActivityNotFoundException | SecurityException e) {
+                // Missing or closed to other apps in this version; try the next one.
+            }
+        }
+        Toast.makeText(this, "Cari " + phone.autostart + " di setelan HP", Toast.LENGTH_LONG).show();
+        openAppInfo();
+    }
+
+    /** A card with numbered steps. */
+    private LinearLayout numbered(String... steps) {
         LinearLayout c = step();
         c.setPadding(dp(18), dp(6), dp(18), dp(6));
-        String[] steps = {"Buka Mode dan Rutinitas, lalu pilih Mengemudi", "Cari Bacakan notifikasi dengan keras",
-                "Matikan untuk WhatsApp, lalu kembali ke sini"};
         for (int i = 0; i < steps.length; i++) {
             if (i > 0) {
                 View rule = new View(this);
@@ -355,23 +414,7 @@ public class SetupActivity extends Screen {
             r.addView(label(steps[i], 18, p.text, 400), share(-2, 16));
             c.addView(r);
         }
-        page.addView(c);
-        if (openedSamsung) {
-            TextView t = label("Sudah dimatikan? Lanjut ke pilihan app.", 16, p.text, 400);
-            t.setPadding(dp(6), dp(14), dp(6), 0);
-            page.addView(t);
-            go("Lanjut", true, next());
-        } else {
-            go("Buka setelan Samsung", true, new Runnable() {
-                @Override public void run() {
-                    openedSamsung = true;
-                    Intent modes = getPackageManager().getLaunchIntentForPackage("com.samsung.android.app.routines");
-                    Intent all = new Intent(Settings.ACTION_SETTINGS);
-                    open(modes == null ? all : modes, all);
-                }
-            });
-        }
-        skip("Aku tidak pakai mode Samsung", next());
+        return c;
     }
 
     // ---- 4: apps ----
@@ -477,6 +520,7 @@ public class SetupActivity extends Screen {
         for (int i = 0; i < LAST; i++) {
             bars[i] = new View(this);
             progress.addView(bars[i], share(dp(4), i == 0 ? 12 : 5));
+            if (i == BRAND - 1 && !phone.hasStep()) bars[i].setVisibility(View.GONE);
         }
         return progress;
     }

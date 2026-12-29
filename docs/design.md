@@ -33,7 +33,7 @@ Font: Figtree 400/500/600 (OFL, bundle it).
 - Four shortcuts 96 high, radius 18: WhatsApp, Discord, Maps, Telepon.
 
 ## Other screens
-Settings opens from the header circle; "App yang dibacakan" opens from settings; back returns one level. No bottom navigation. Setup has seven steps.
+Settings opens from the header circle; "App yang dibacakan" opens from settings; back returns one level. No bottom navigation. Setup has seven steps; the fourth depends on the phone's brand and is left out when the brand needs nothing.
 
 ## Without a design picture
 No cover art: plain card colour, normal theme text. Music app without an active session: same card with one filled button "Buka YT Music" / "Buka Spotify".
