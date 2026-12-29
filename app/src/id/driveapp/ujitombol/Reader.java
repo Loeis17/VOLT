@@ -79,7 +79,7 @@ final class Reader {
             else shown.append(named ? sender + ": " : "").append(text);
             if (out.length() > 0) out.append(". ");
             if (nameOnly) out.append(sender).append(" mengirim pesan");
-            else out.append(sender.equals(before) ? "" : sender + ". ").append(text);
+            else out.append(sender.equals(before) ? "" : sender + ". ").append(ChatText.speak(text));
             before = sender;
         }
         lastTime.put(key, newest);
