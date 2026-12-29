@@ -2,7 +2,7 @@
 
 **Volume-Operated Listening Tool.** An Android app for driving: music and spoken notifications, controlled with the volume buttons so your phone can stay in your pocket.
 
-> A casual project, version 0.9.8, still being tested. First made for a Samsung phone with wireless earbuds; setup now also covers other brands. The app itself is in Indonesian.
+> A casual project, version 0.9.9, still being tested. First made for a Samsung phone with wireless earbuds; setup now also covers other brands. The app itself is in Indonesian.
 
 <p>
   <img src="docs/design/home-dark.png" width="200" alt="VOLT home screen">

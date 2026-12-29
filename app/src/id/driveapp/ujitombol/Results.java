@@ -70,7 +70,7 @@ final class Results {
     }
 
     static String report() {
-        return "HASIL UJI VOLT v0.9.8\n" + Build.MANUFACTURER + " " + Build.MODEL
+        return "HASIL UJI VOLT v0.9.9\n" + Build.MANUFACTURER + " " + Build.MODEL
                 + ", Android " + Build.VERSION.RELEASE + " (API " + Build.VERSION.SDK_INT + ")\n"
                 + "Saat layar mati:\n" + summary() + "\n"
                 + "Jalur utama: " + viaMain + ", jalur cadangan: " + viaBackup

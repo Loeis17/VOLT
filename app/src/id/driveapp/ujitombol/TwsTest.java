@@ -239,7 +239,7 @@ final class TwsTest {
     }
 
     static String report() {
-        StringBuilder b = new StringBuilder("HASIL UJI TWS v0.9.8\n");
+        StringBuilder b = new StringBuilder("HASIL UJI TWS v0.9.9\n");
         for (int i = 0; i < MODES.length; i++) {
             b.append(MODES[i]).append(":\n").append(results[i] == null ? "  belum direkam\n" : results[i]);
         }
